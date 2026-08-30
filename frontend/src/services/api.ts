@@ -1,6 +1,13 @@
 import type { Project, FileTreeNode, DependencyGraphData, Citation } from '../types';
 
-const API_BASE = '/api';
+const getApiBase = (): string => {
+  const envBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
+  if (!envBase) return '/api';
+  return envBase.endsWith('/api') ? envBase : `${envBase.replace(/\/+$/, '')}/api`;
+};
+
+const API_BASE = getApiBase();
+
 
 export class ApiService {
   public static getApiKey(): string {

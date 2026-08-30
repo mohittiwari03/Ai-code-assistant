@@ -61,6 +61,8 @@ services:
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - MONGODB_URI=mongodb://mongodb:27017/ai_codebase
       - REDIS_URL=redis://redis:6379
+    volumes:
+      - backend_data:/app/data
     depends_on:
       - ai-service
       - mongodb
@@ -74,7 +76,7 @@ services:
       dockerfile: Dockerfile
     container_name: ai_code_frontend
     ports:
-      - "3000:80"
+      - "${APP_PORT:-3000}:80"
     depends_on:
       - backend
     restart: unless-stopped
@@ -82,3 +84,5 @@ services:
 volumes:
   qdrant_data:
   mongo_data:
+  backend_data:
+

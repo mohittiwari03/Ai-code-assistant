@@ -88,3 +88,18 @@ Open **`http://localhost:3000`** to access the complete containerized stack (Fro
 You can configure your **Google Gemini API Key** in two ways:
 1. Set `GEMINI_API_KEY=your_key` in `.env`
 2. Or click the **Settings icon (⚙️)** in the top right corner of the web interface and enter your key directly.
+
+---
+
+## 🌐 Production Cloud Deployment
+
+For deploying to Cloud VPS (AWS EC2, DigitalOcean, Hetzner, Linode, GCP) with automated setup, custom domain mapping, SSL certificates, and firewall security:
+
+👉 **[Read the Full Production Deployment Guide](file:///c:/AI-ML/ai-code-assistant/DEPLOYMENT.md)**
+
+```bash
+# On your Linux VPS:
+chmod +x deploy.sh
+./deploy.sh
+```
+

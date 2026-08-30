@@ -1,0 +1,43 @@
+services:
+  # ============================================================================
+  # 1. Python FastAPI AI Engine
+  # ============================================================================
+  - type: web
+    name: ai-code-ai-service
+    env: python
+    rootDir: ai-service
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DEFAULT_MODEL
+        value: gemini-2.5-flash
+      - key: EMBEDDING_MODEL
+        value: models/text-embedding-004
+
+  # ============================================================================
+  # 2. Node.js Express Backend Gateway
+  # ============================================================================
+  - type: web
+    name: ai-code-backend
+    env: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 20.18.0
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AI_SERVICE_URL
+        fromService:
+          type: web
+          name: ai-code-ai-service
+          property: host

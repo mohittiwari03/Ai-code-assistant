@@ -1,0 +1,27 @@
+[
+  {
+    "id": "80a4b6bd",
+    "name": "Auth-Microservice-Demo",
+    "description": "Sample TypeScript auth microservice with JWT, services, and models",
+    "path": "C:\\AI-ML\\ai-code-assistant\\backend\\data\\repos\\80a4b6bd",
+    "createdAt": "2026-08-30T05:04:58.579Z",
+    "isIndexed": true,
+    "stats": {
+      "totalFiles": 5,
+      "totalChunks": 25,
+      "totalSymbols": 21,
+      "languages": {
+        "markdown": 1,
+        "typescript": 4
+      }
+    }
+  },
+  {
+    "id": "c2ef9b3e",
+    "name": "Self-Codebase",
+    "description": "Local Device Folder: c:\\AI-ML\\ai-code-assistant",
+    "path": "c:\\AI-ML\\ai-code-assistant",
+    "createdAt": "2026-08-30T05:58:30.935Z",
+    "isIndexed": false
+  }
+]

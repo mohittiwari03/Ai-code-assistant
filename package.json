@@ -1,0 +1,26 @@
+{
+  "name": "ai-code-assistant",
+  "version": "1.0.0",
+  "description": "Antigravity AI Codebase Assistant - Full Stack Architecture",
+  "private": true,
+  "scripts": {
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:ai": "cd ai-service && .\\venv\\Scripts\\python.exe -m uvicorn app.main:app --port 8000 --reload",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend run build",
+    "test:ai": "cd ai-service && .\\venv\\Scripts\\python.exe -c \"import app.main; print('AI Service operational')\""
+  },
+  "keywords": [
+    "ai",
+    "codebase-assistant",
+    "gemini",
+    "tree-sitter",
+    "rag",
+    "monaco-editor",
+    "fastapi",
+    "react"
+  ],
+  "author": "",
+  "license": "MIT"
+}

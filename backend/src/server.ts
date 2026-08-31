@@ -12,13 +12,30 @@ app.use(cors({ origin: '*' }));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 
+import axios from 'axios';
+
 // Health Check
-app.get('/api/health', (_req: express.Request, res: express.Response) => {
+app.get('/api/health', async (_req: express.Request, res: express.Response) => {
+  let aiServiceStatus = 'unknown';
+  let aiServiceError: string | null = null;
+
+  try {
+    const aiHealth = await axios.get(`${config.aiServiceUrl}/health`, { timeout: 3500 });
+    aiServiceStatus = aiHealth.data?.status || 'ok';
+  } catch (err: any) {
+    aiServiceStatus = 'unreachable';
+    aiServiceError = err.message;
+  }
+
   res.json({
     status: 'ok',
     service: 'AI Codebase Assistant - Backend Gateway',
     timestamp: new Date().toISOString(),
-    aiServiceUrl: config.aiServiceUrl,
+    aiService: {
+      url: config.aiServiceUrl,
+      status: aiServiceStatus,
+      error: aiServiceError,
+    },
   });
 });
 

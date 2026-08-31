@@ -1,11 +1,13 @@
 {
   "name": "ai-codebase-backend",
   "version": "1.0.0",
+  "type": "module",
   "description": "Backend API Gateway and Project Orchestrator for AI Codebase Assistant",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
+    "prestart": "npm run build",
     "start": "node dist/server.js"
   },
   "dependencies": {

@@ -33,7 +33,7 @@ graph LR
 > **Manual Service Setup (Alternative to Blueprint)**:
 > If you prefer creating services manually on Render:
 > - **AI Service**: New Web Service -> Root Dir: `ai-service` -> Runtime: `Python 3` -> Build: `pip install -r requirements.txt` -> Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` -> Set `GEMINI_API_KEY`.
-> - **Backend Gateway**: New Web Service -> Root Dir: `backend` -> Runtime: `Node` -> Build: `npm install && npm run build` -> Start: `npm start` -> Set `AI_SERVICE_URL` to your AI Service URL and `GEMINI_API_KEY`.
+> - **Backend Gateway**: New Web Service -> Root Dir: `backend` -> Runtime: `Node` -> Build: `npm install --include=dev && npm run build` -> Start: `npm start` -> Set `AI_SERVICE_URL` to your AI Service URL and `GEMINI_API_KEY`.
 
 ---
 

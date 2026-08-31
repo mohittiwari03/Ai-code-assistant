@@ -7,6 +7,13 @@ from app.schemas.models import AgentChatRequest, Citation, SearchResultItem
 from app.embeddings.vector_store import vector_store
 from app.agent.prompts import SYSTEM_CODE_ASSISTANT_PROMPT, BUG_SCAN_PROMPT, UNIT_TEST_PROMPT, REFACTOR_PROMPT
 
+def sse_event(event_type: str, data: Any = None, **kwargs) -> str:
+    payload = {"type": event_type}
+    if data is not None:
+        payload["data"] = data
+    payload.update(kwargs)
+    return f"data: {json.dumps(payload)}\n\n"
+
 class CodeAgent:
     @staticmethod
     async def stream_chat(request: AgentChatRequest, api_key: Optional[str] = None) -> AsyncGenerator[str, None]:
@@ -15,7 +22,7 @@ class CodeAgent:
         query = request.query
 
         # Step 1: Emit initial agent thought
-        yield f"data: {json.dumps({'type': 'thought', 'data': f'Analyzing user request: \"{query}\"...'})}\n\n"
+        yield sse_event("thought", f"Analyzing user request: '{query}'...")
         await asyncio.sleep(0.05)
 
         # Step 2: Retrieve relevant code chunks from Vector Store
@@ -30,7 +37,7 @@ class CodeAgent:
         context_blocks: List[str] = []
 
         if search_results:
-            yield f"data: {json.dumps({'type': 'thought', 'data': f'Retrieved {len(search_results)} relevant code snippets from repository index.'})}\n\n"
+            yield sse_event("thought", f"Retrieved {len(search_results)} relevant code snippets from repository index.")
             for res in search_results:
                 citation = Citation(
                     file_path=res.file_path,
@@ -45,7 +52,7 @@ class CodeAgent:
                     f"--- File: {res.file_path} (Lines {res.start_line}-{res.end_line}) | Symbol: {res.symbol_name or 'N/A'} ---\n{res.content}\n"
                 )
         else:
-            yield f"data: {json.dumps({'type': 'thought', 'data': 'No vector chunks matched directly; searching codebase symbols and active file context...'})}\n\n"
+            yield sse_event("thought", "No vector chunks matched directly; searching codebase symbols and active file context...")
 
         # Step 3: Add active file and selection context if provided
         if request.active_file:
@@ -84,13 +91,13 @@ class CodeAgent:
 
                 response_stream = chat_session.send_message(full_prompt, stream=True)
 
-                yield f"data: {json.dumps({'type': 'thought', 'data': f'Streaming response using {model_name}...'})}\n\n"
+                yield sse_event("thought", f"Streaming response using {model_name}...")
 
                 accumulated_text = ""
                 for chunk in response_stream:
                     text_chunk = chunk.text
                     accumulated_text += text_chunk
-                    yield f"data: {json.dumps({'type': 'chunk', 'data': text_chunk})}\n\n"
+                    yield sse_event("chunk", text_chunk)
                     await asyncio.sleep(0.01)
 
                 # Parse any additional inline citations from LLM output
@@ -100,7 +107,8 @@ class CodeAgent:
                         citations.append(ec)
 
             except Exception as e:
-                yield f"data: {json.dumps({'type': 'chunk', 'data': f'Error from AI model: {str(e)}\n\nFalling back to local code assistant response.'})}\n\n"
+                err_msg = f"Error from AI model: {str(e)}\n\nFalling back to local code assistant response."
+                yield sse_event("chunk", err_msg)
                 async for chunk_event in CodeAgent._stream_local_fallback(query, search_results, citations):
                     yield chunk_event
         else:
@@ -110,7 +118,7 @@ class CodeAgent:
 
         # Final message with citations payload
         citations_payload = [c.model_dump() for c in citations]
-        yield f"data: {json.dumps({'type': 'done', 'citations': citations_payload})}\n\n"
+        yield sse_event("done", citations=citations_payload)
 
     @staticmethod
     def _extract_inline_citations(text: str) -> List[Citation]:
@@ -132,11 +140,11 @@ class CodeAgent:
 
     @staticmethod
     async def _stream_local_fallback(query: str, search_results: List[SearchResultItem], citations: List[Citation]) -> AsyncGenerator[str, None]:
-        yield f"data: {json.dumps({'type': 'thought', 'data': 'Synthesizing response from local AST index and retrieved code chunks...'})}\n\n"
+        yield sse_event("thought", "Synthesizing response from local AST index and retrieved code chunks...")
         await asyncio.sleep(0.05)
 
         intro = f"### Codebase Analysis\n\nI have analyzed your request regarding **`{query}`**.\n\n"
-        yield f"data: {json.dumps({'type': 'chunk', 'data': intro})}\n\n"
+        yield sse_event("chunk", intro)
         await asyncio.sleep(0.05)
 
         if search_results:
@@ -144,10 +152,11 @@ class CodeAgent:
             for res in search_results[:3]:
                 results_text += f"- **[`{res.file_path}#L{res.start_line}-L{res.end_line}`]** (`{res.symbol_name or 'module'}`)\n"
                 results_text += f"```\n{res.content[:300]}\n```\n\n"
-            yield f"data: {json.dumps({'type': 'chunk', 'data': results_text})}\n\n"
+            yield sse_event("chunk", results_text)
         else:
             no_match_text = "No indexed files directly matched the query yet. Please ingest a repository or open a file in the editor.\n\n"
-            yield f"data: {json.dumps({'type': 'chunk', 'data': no_match_text})}\n\n"
+            yield sse_event("chunk", no_match_text)
 
         summary = "> [!TIP]\n> Set your `GEMINI_API_KEY` in the top-right Settings menu or in `.env` to enable full real-time Gemini 2.5 Flash / Pro reasoning and conversational code generation.\n"
-        yield f"data: {json.dumps({'type': 'chunk', 'data': summary})}\n\n"
+        yield sse_event("chunk", summary)
+
